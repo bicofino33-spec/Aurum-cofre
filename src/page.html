@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src __HASHES__ 'wasm-unsafe-eval'; style-src __STYLE__; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Aurum Cofre — criptografia pós-quântica</title>
+<style>__CSS__</style>
+</head>
+<body>
+<main>
+<h1><span class="mark">◆</span> Aurum Cofre</h1>
+<p class="sub">Seus arquivos, lacrados para a era quântica. Cifra híbrida pós-quântica (ML-KEM-768 + X25519), assinatura ML-DSA-65 e AES-256-GCM — tudo neste aparelho, nada é enviado.</p>
+<p id="status" role="status">Carregando…</p>
+
+<section>
+<h2>1. Gerar chaves</h2>
+<p>Necessário só para o modo “chave pública”.</p>
+<label>Senha da chave privada (12+ caracteres)<input type="password" id="newPass" autocomplete="new-password"></label><p class="note" id="strength"></p>
+<label>Repita a senha<input type="password" id="newPass2" autocomplete="new-password"></label>
+<button id="gen" disabled>Gerar par de chaves</button>
+<label>Sua chave pública (pode compartilhar)<textarea id="pub" rows="4" readonly></textarea></label>
+<label>Impressão digital da sua identidade (confira com quem for te enviar)<textarea id="pubFp" rows="2" readonly></textarea></label>
+<div id="identicon" aria-hidden="true"></div>
+<div class="row"><button id="copyPub" class="quiet" disabled>Copiar chave pública</button><button id="copyFp" class="quiet" disabled>Copiar impressão digital</button></div>
+</section>
+
+<section>
+<h2>Contatos e cópia de segurança</h2>
+<label>Nome do contato<input type="text" id="contactName" autocomplete="off"></label>
+<label>Chave pública do contato<textarea id="contactPub" rows="3"></textarea></label>
+<div class="row"><button id="saveContact" class="quiet" disabled>Salvar contato</button></div>
+<label>Contatos salvos (só chaves públicas, neste aparelho)<select id="contacts"></select></label>
+<div class="row"><button id="useContact" class="quiet" disabled>Usar como destinatário</button><button id="useSigner" class="quiet" disabled>Usar como assinante esperado</button><button id="delContact" class="quiet" disabled>Apagar contato</button></div>
+<p class="note">Para testar sua cópia de segurança: escolha seu arquivo de chave privada e digite a senha na seção abaixo, depois toque em conferir.</p>
+<div class="row"><button id="verifyKey" class="quiet" disabled>Conferir minha chave privada</button><button id="selfTest" class="quiet" disabled>Autoteste do cofre</button></div>
+</section>
+<section>
+<h2>2. Cifrar ou decifrar</h2>
+<fieldset><legend>Como proteger</legend>
+<label class="inline"><input type="radio" name="mode" value="pass" checked> Senha</label>
+<label class="inline"><input type="radio" name="mode" value="key"> Chave pública</label>
+</fieldset>
+<div id="passBox"><label>Senha (12+ caracteres)<input type="password" id="pass" autocomplete="off"></label></div>
+<div id="keyBox" hidden>
+<label>Para cifrar: chave pública do destinatário<textarea id="toPub" rows="4"></textarea></label>
+<label class="inline"><input type="checkbox" id="sign"> Assinar com a minha chave (prova que fui eu; qualquer pessoa com o arquivo pode ver quem assinou)</label>
+<label>Para decifrar: seu arquivo de chave privada<input type="file" id="keyFile"></label>
+<label>Senha da sua chave privada (para assinar ou decifrar)<input type="password" id="keyPass" autocomplete="off"></label>
+<label>Para decifrar: chave pública de quem deveria ter assinado (opcional, recomendado)<textarea id="fromPub" rows="4"></textarea></label>
+</div>
+<label>Texto (normal ou cifrado)<textarea id="text" rows="5"></textarea></label>
+<label>Ou um arquivo, até 50 MB (tem prioridade sobre o texto)<input type="file" id="file"></label>
+<div class="row"><button id="seal" disabled>Cifrar</button><button id="open" disabled>Decifrar</button><button id="clear" class="quiet" disabled>Limpar</button></div>
+<label>Resultado<textarea id="out" rows="5" readonly></textarea></label>
+</section>
+<section>
+<h2>3. Panorama da criptografia avançada</h2>
+<p>Lista de referência (dezembro de 2026). Só o que está marcado como “usado no app” protege seus dados aqui.</p>
+<details><summary>Criptografia pós-quântica (PQC)</summary><ul><li><strong>ML-KEM (FIPS 203, baseado em CRYSTALS-Kyber)</strong> <span class="tag on">usado no app</span><br>Encapsulamento e troca de chaves resistente a computadores quânticos.</li><li><strong>ML-DSA-65 (FIPS 204, baseado em CRYSTALS-Dilithium)</strong> <span class="tag on">usado no app</span><br>Assinatura digital pós-quântica: ao assinar, quem recebe pode conferir que foi você, comparando a impressão digital da sua identidade por um canal confiável.</li><li><strong>SLH-DSA (FIPS 205, baseado em SPHINCS+)</strong> <span class="tag">só informativo</span><br>Assinaturas baseadas em funções hash, mais conservadoras; boas para raízes de longa duração e firmware.</li><li><strong>FN-DSA (FIPS 206, derivado de FALCON)</strong> <span class="tag">só informativo</span><br>Assinaturas menores; padrão ainda em consolidação.</li><li><strong>HQC</strong> <span class="tag">só informativo</span><br>Baseado em códigos; alternativa de reserva ao ML-KEM, ainda em padronização.</li></ul><p>O relatório NIST IR 8547, final de outubro de 2026, marca RSA e curvas elípticas clássicas como depreciados após 2030 e proibidos após 2035. O NIST pode ajustar o cronograma.</p></details>
+<details><summary>Criptografia simétrica moderna</summary><ul><li><strong>AES-256</strong> <span class="tag on">usado no app</span><br>Padrão global para discos, bancos de dados e cargas pesadas, muito rápido com aceleração por hardware.</li><li><strong>ChaCha20-Poly1305</strong> <span class="tag">só informativo</span><br>Cifra de fluxo autenticada, usada em celulares, WireGuard, TLS 1.3 e mensageiros.</li></ul></details>
+<details><summary>Privacidade e física</summary><ul><li><strong>Criptografia homomórfica (FHE)</strong> <span class="tag">só informativo</span><br>Calcula sobre dados ainda cifrados, sem abri-los na nuvem.</li><li><strong>MPC (computação multipartes)</strong> <span class="tag">só informativo</span><br>Várias partes chegam a um resultado conjunto sem expor seus dados umas às outras.</li><li><strong>QKD (distribuição quântica de chaves)</strong> <span class="tag">só informativo</span><br>Usa a mecânica quântica para detectar interceptação; exige fibras ou enlaces dedicados.</li></ul></details>
+</section>
+<p class="note">Versão de teste, ainda sem auditoria independente: não use em dados críticos. Sem assinatura, a criptografia não identifica quem enviou. Com assinatura, confira a impressão digital de quem assinou por um canal confiável — a assinatura sozinha só prova que a chave embutida no arquivo assinou.</p>
+</main>
+<script type="application/octet-stream" id="wasm">__WASM__</script>
+<script>__WASMEXEC__</script>
+<script>__APP__</script>
+</body>
+</html>

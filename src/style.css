@@ -1,0 +1,18 @@
+:root{color-scheme:light dark;--bg:#f6f1e7;--card:#fffdf7;--fg:#211a0d;--mut:#6b5f45;--line:#e2d5b8;--acc:#8a6414;--on:#fff8e6;--bad:#b3261e;--gold:#c9971c}
+@media(prefers-color-scheme:dark){:root{--bg:#12100b;--card:#1c1912;--fg:#f0e7d3;--mut:#b3a582;--line:#3a3320;--acc:#d9a92c;--on:#1c1607;--bad:#ff9c92;--gold:#e3b83e}}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--gold) 14%,var(--bg)),var(--bg));color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:28px 16px 40px}h1{margin:0;font-size:1.9rem;letter-spacing:.02em}.mark{color:var(--gold)}h2{font-size:1.08rem;margin-top:0}
+.sub,.note{color:var(--mut)}.sub{font-size:1.02rem}
+section{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 10px rgb(0 0 0/.06)}
+label{display:block;margin:12px 0}label.inline{display:inline-block;margin:0 16px 0 0}
+textarea,input[type=password],input[type=file],input[type=text],select{display:block;width:100%;margin-top:4px;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg);font:inherit}
+textarea{font-family:ui-monospace,monospace;font-size:13px;word-break:break-all}fieldset{border:0;padding:0;margin:0}
+button{padding:11px 20px;border:0;border-radius:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 82%,#fff),var(--acc));color:var(--on);font:700 15px system-ui,sans-serif;cursor:pointer}
+button:disabled{opacity:.5}button.quiet{background:none;color:var(--fg);border:1px solid var(--line)}.row{display:flex;gap:8px;flex-wrap:wrap}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}[hidden]{display:none}
+#status{position:sticky;top:8px;z-index:2;background:var(--card);border:1px solid var(--gold);border-radius:10px;padding:10px 12px;box-shadow:0 2px 10px rgb(0 0 0/.08)}
+#status.bad{color:var(--bad);border-color:var(--bad)}
+summary{cursor:pointer;font-weight:600;padding:8px 0}ul{padding-left:18px}li{margin:10px 0}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mut);white-space:nowrap}.tag.on{color:var(--acc);border-color:var(--gold);font-weight:700}
+
+#identicon svg{width:96px;height:96px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
