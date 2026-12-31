@@ -1,0 +1,45 @@
+plugins { id 'com.android.application' }
+
+// Assinatura de lançamento: crie android/keystore.properties (fora do Git) com
+// storeFile, storePassword, keyAlias e keyPassword. Sem ele, o release sai
+// sem assinatura e o debug serve só para teste.
+def ksProps = new Properties()
+def ksFile = rootProject.file('keystore.properties')
+if (ksFile.exists()) ksProps.load(new FileInputStream(ksFile))
+
+android {
+    namespace 'br.cofre.hibrido'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'br.cofre.hibrido'
+        minSdk 26
+        targetSdk 35
+        versionCode 3
+        versionName '0.3'
+    }
+    signingConfigs {
+        if (ksFile.exists()) {
+            release {
+                storeFile file(ksProps['storeFile'])
+                storePassword ksProps['storePassword']
+                keyAlias ksProps['keyAlias']
+                keyPassword ksProps['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (ksFile.exists()) signingConfig signingConfigs.release
+        }
+        debug {
+            // Depurável: nunca usar com dados reais.
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
