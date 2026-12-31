@@ -1,1 +1,1 @@
-Brazilian open-source vault: post-quantum encryption and signatures, fully offline.
+Post-quantum open-source vault, fully offline.
