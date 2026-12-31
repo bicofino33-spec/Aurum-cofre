@@ -1,0 +1,19 @@
+Your files, sealed for the quantum era.
+
+Aurum Cofre is a Brazilian open-source digital vault that encrypts and signs texts and files with post-quantum cryptography — no internet, no server, no account, no custody. Your key stays only with you.
+
+WHAT IT DOES
+• Password encryption (PBKDF2-SHA256, 600k iterations + AES-256-GCM).
+• Encrypt to a person with hybrid post-quantum ML-KEM-768 + X25519 (X-Wing) + AES-256-GCM.
+• Digital signatures with ML-DSA-65 (FIPS 204), with date/time and an identity fingerprint you can verify over a trusted channel.
+• Contacts stored on-device with public keys only.
+• Hides exact content size with bucket padding.
+• Opens first-version files and keys, clearly warning when they carry no signature.
+
+REAL PRIVACY
+The app has no internet permission. It collects, sends and shares nothing. No account, no telemetry, no server. The core is written in Go using only the standard library, compiled to WebAssembly.
+
+OPEN SOURCE AND HONESTY
+Apache 2.0 license. Internal security review done, automated tests published. No independent audit yet — the audit package is in the repository, together with declared limitations. Current recommendation: do not use for critical data until an external audit.
+
+Source and documentation: https://github.com/bicofino33-spec/Aurum-cofre
