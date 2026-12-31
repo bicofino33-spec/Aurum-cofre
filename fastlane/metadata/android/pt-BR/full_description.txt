@@ -1,0 +1,19 @@
+Seus arquivos, lacrados para a era quântica.
+
+O Aurum Cofre é um cofre digital brasileiro, de código aberto, que cifra e assina textos e arquivos com criptografia pós-quântica — sem internet, sem servidor, sem conta e sem custódia. A chave fica só com você.
+
+O QUE ELE FAZ
+• Cifra com senha (PBKDF2-SHA256 com 600 mil iterações + AES-256-GCM).
+• Cifra para uma pessoa com criptografia híbrida pós-quântica ML-KEM-768 + X25519 (X-Wing) + AES-256-GCM.
+• Assina digitalmente com ML-DSA-65 (FIPS 204), com data e hora e impressão digital de identidade conferível por canal confiável.
+• Guarda contatos só com chaves públicas, no próprio aparelho.
+• Esconde o tamanho exato do conteúdo com enchimento por faixas.
+• Abre arquivos e chaves da primeira versão, avisando quando não têm assinatura.
+
+PRIVACIDADE DE VERDADE
+O aplicativo não tem permissão de internet. Não coleta, não envia e não compartilha dado nenhum. Não há conta, telemetria nem servidor. O núcleo é escrito em Go usando somente a biblioteca padrão, compilado para WebAssembly.
+
+CÓDIGO ABERTO E HONESTIDADE
+Licença Apache 2.0. Revisão interna de segurança realizada, com testes automatizados publicados. Auditoria independente ainda não foi feita — o pacote para auditoria está no repositório, junto com as limitações declaradas. Recomendação atual: não usar para dados críticos até a auditoria externa.
+
+Código e documentação: https://github.com/bicofino33-spec/Aurum-cofre
