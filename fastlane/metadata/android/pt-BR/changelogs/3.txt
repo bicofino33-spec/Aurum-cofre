@@ -1,0 +1,1 @@
+Versão 0.3: contatos com chaves públicas no aparelho, assinatura com data e hora, enchimento por faixas de tamanho, medidor de força da senha, conferência da cópia de segurança da chave e autoteste no próprio app.
