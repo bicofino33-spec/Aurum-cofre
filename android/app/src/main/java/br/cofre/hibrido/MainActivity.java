@@ -43,6 +43,7 @@ public class MainActivity extends Activity {
         WebView.setWebContentsDebuggingEnabled(false);
         web.setImportantForAutofill(WebView.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         web.addJavascriptInterface(new Saver(), "AndroidSave");
+        web.addJavascriptInterface(new Sharer(), "AndroidShare");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -114,6 +115,27 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> web.postDelayed(() -> web.evaluateJavascript(js, null), 1500));
             } catch (Exception ignored) { }
         }).start();
+    }
+
+    private class Sharer {
+        @JavascriptInterface
+        public void share(String name, String data) {
+            try {
+                String safe = (name == null ? "arquivo.cofre" : name.replaceAll("[^\\p{L}\\p{N}._ -]", "_"));
+                byte[] bytes = Base64.decode(data, Base64.DEFAULT);
+                java.io.File dir = new java.io.File(getCacheDir(), "shared");
+                dir.mkdirs();
+                java.io.File f = new java.io.File(dir, safe);
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(f)) { out.write(bytes); }
+                Uri uri = Uri.parse("content://br.cofre.hibrido.files/" + Uri.encode(safe));
+                Intent i = new Intent(Intent.ACTION_SEND).setType("application/octet-stream")
+                        .putExtra(Intent.EXTRA_STREAM, uri)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> startActivity(Intent.createChooser(i, "Enviar arquivo lacrado")));
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Não consegui compartilhar", Toast.LENGTH_LONG).show());
+            }
+        }
     }
 
     private class Saver {
