@@ -103,6 +103,8 @@ func UnmarshalPacket(data []byte) (*Packet, error) {
 
 // SendMessage cifra+assina a mensagem para o destinatário e fragmenta em
 // pacotes prontos para qualquer transporte.
+func timeNowHour() int64 { return time.Now().Unix() / 3600 * 3600 }
+
 func SendMessage(recipientPub, plain, signerPriv []byte, signerPass string, ttl byte) ([][]byte, [16]byte, error) {
 	var id [16]byte
 	if _, err := rand.Read(id[:]); err != nil {

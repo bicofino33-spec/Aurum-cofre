@@ -76,6 +76,11 @@
 <p class="note">Gere um pacote de 20 chaves descartáveis e compartilhe o pacote público com quem vai te escrever. Cada mensagem usa uma chave e ela é apagada ao abrir: mesmo se sua identidade vazar um dia, as conversas passadas continuam fechadas.</p>
 <label>Senha para o pacote<input id="prekeyPass" type="password" autocomplete="off"></label>
 <div class="row"><button id="prekeyGen" type="button">Gerar pacote de chaves de uso único</button></div>
+<label>Pacote público do contato (para enviar com sigilo futuro)<input id="prekeyPubFile" type="file"></label>
+<div class="row"><button id="prekeySend" type="button">Enviar mensagem com sigilo futuro</button></div>
+<label>Seu pacote privado (para receber com sigilo futuro)<input id="prekeyPrivFile" type="file"></label>
+<div class="row"><button id="prekeyReceive" type="button">Receber mensagem com sigilo futuro</button></div>
+<p class="note">Ao receber, o app salva o pacote privado atualizado, já sem a chave usada — substitua o arquivo antigo por ele.</p>
 <h3>Transferir por QR code</h3>
 <p class="note">O arquivo já cifrado (.cofre ou .pach, até 2 MB) vira uma sequência de QR codes na tela. O outro aparelho lê com a câmera e remonta o arquivo idêntico — a segurança é a mesma, porque o QR carrega só o arquivo lacrado, nunca a senha nem a chave.</p>
 <label>Arquivo cifrado para mostrar em QR<input id="qrFile" type="file"></label>

@@ -100,5 +100,13 @@ func main() {
 		if err != nil { return nil, err }
 		return map[string]any{"pub": out(pub), "priv": out(priv)}, nil
 	})
+	export("cfPachSendPrekey", func(a []js.Value) (map[string]any, error) {
+		return one(pachSendPrekeyBundle(in(a[0]), in(a[1]), in(a[2]), a[3].String()))
+	})
+	export("cfPachReceivePrekey", func(a []js.Value) (map[string]any, error) {
+		plain, fp, ts, newBundle, err := pachReceivePrekeyBundle(in(a[0]), a[1].String(), in(a[2]), nil)
+		if err != nil { return nil, err }
+		return map[string]any{"data": out(plain), "signer": fp, "signedAt": float64(ts), "bundle": out(newBundle)}, nil
+	})
 	select {}
 }

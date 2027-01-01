@@ -12789,3 +12789,32 @@ $('prekeyGen').addEventListener('click', async () => {
     say('Pacote gerado: compartilhe o arquivo público; guarde o privado como sua chave.');
   } catch (e) { say(e.message, true); }
 });
+
+$('prekeySend').addEventListener('click', async () => {
+  try {
+    syncChatFields();
+    const bundle = await readFile($('prekeyPubFile'));
+    const plain = new TextEncoder().encode($('chatText').value);
+    const key = await readFile($('keyFile'));
+    const r = ok(cfPachSendPrekey(bundle, plain, key, $('keyPass').value));
+    $('keyPass').value = $('chatKeyPass').value = '';
+    save(unb64(r.data), 'mensagem.pach');
+    bubble($('chatText').value, 'me', 'sigilo futuro · chave de uso único');
+    $('chatText').value = '';
+    say('Mensagem com sigilo futuro gerada: mensagem.pach.');
+  } catch (e) { say(e.message, true); }
+});
+$('prekeyReceive').addEventListener('click', async () => {
+  try {
+    const bundle = await readFile($('prekeyPrivFile'));
+    const data = await readFile($('chatFile'));
+    const pass = $('chatKeyPass').value || $('keyPass').value;
+    const r = ok(cfPachReceivePrekey(bundle, pass, data));
+    $('keyPass').value = $('chatKeyPass').value = '';
+    const text = new TextDecoder().decode(unb64(r.data));
+    $('chatOut').value = text;
+    bubble(text, 'them', 'sigilo futuro · chave apagada após abrir');
+    save(unb64(r.bundle), 'aurum-chaves-uso-unico-privadas.pkb');
+    say('Mensagem aberta e chave de uso único apagada. Salvei o pacote privado atualizado: substitua o antigo.');
+  } catch (e) { say(e.message, true); }
+});
