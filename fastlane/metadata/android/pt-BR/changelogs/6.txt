@@ -1,0 +1,1 @@
+Versão 0.6: conversa completa na própria aba (contato, chave e senha sem trocar de tela), ícone novo de porta de cofre, letras maiores e capturas novas da loja.
