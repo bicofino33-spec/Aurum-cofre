@@ -207,3 +207,27 @@ function drawIdenticon(fp) {
   $('identicon').innerHTML = '<svg viewBox="0 0 100 100" role="img" aria-label="Desenho da sua identidade">' + cells.join('') + '</svg>';
 }
 refreshContacts();
+
+// ---- Conversar: protocolo Aurum (PACH) por arquivo .pach ----
+action('chatSend', async () => {
+  const text = $('chatText').value;
+  if (!text) throw new Error('Escreva a mensagem.');
+  if (!$('toPub').value.trim()) throw new Error('Preencha a chave pública do destinatário na seção 2 (ou use um contato salvo).');
+  const key = await readFile($('keyFile'));
+  if (!key) throw new Error('Escolha o arquivo da sua chave privada na seção 2: toda mensagem do protocolo é assinada.');
+  const r = ok(cfPachSend(unb64($('toPub').value), enc.encode(text), key, $('keyPass').value));
+  save(r.data, 'mensagem.pach');
+  $('chatText').value = '';
+  return 'Arquivo mensagem.pach gerado e baixado. Envie por qualquer caminho: quem carrega não lê nada.';
+});
+action('chatReceive', async () => {
+  $('chatOut').value = '';
+  const data = await readFile($('chatFile'));
+  if (!data) throw new Error('Escolha o arquivo .pach recebido.');
+  const key = await readFile($('keyFile'));
+  if (!key) throw new Error('Escolha o arquivo da sua chave privada na seção 2.');
+  const expected = $('fromPub').value.trim() ? unb64($('fromPub').value) : null;
+  const r = ok(cfPachReceive(key, $('keyPass').value, data, expected));
+  $('chatOut').value = new TextDecoder('utf-8', { fatal: true }).decode(r.data);
+  return 'Mensagem aberta. Assinatura válida' + (r.signedAt ? ' de ' + new Date(r.signedAt * 1000).toLocaleString('pt-BR') : '') + ', impressão digital de quem enviou: ' + fmtFp(r.signer) + '. Confira se é de quem você espera.' + (r.dups ? ' Pacotes duplicados descartados: ' + r.dups + '.' : '');
+});

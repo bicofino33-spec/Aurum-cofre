@@ -81,5 +81,19 @@ func main() {
 	export("cfFingerprint", func(a []js.Value) (map[string]any, error) {
 		return map[string]any{"fp": fingerprint(in(a[0]))}, nil
 	})
+	export("cfPachSend", func(a []js.Value) (map[string]any, error) {
+		return one(pachSendBundle(in(a[0]), in(a[1]), in(a[2]), a[3].String()))
+	})
+	export("cfPachReceive", func(a []js.Value) (map[string]any, error) {
+		var expected []byte
+		if len(a) > 3 && a[3].Truthy() {
+			expected = in(a[3])
+		}
+		plain, fp, ts, dups, err := pachReceiveBundle(in(a[0]), a[1].String(), in(a[2]), expected)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{"data": out(plain), "signer": fp, "signedAt": float64(ts), "dups": dups}, nil
+	})
 	select {}
 }
