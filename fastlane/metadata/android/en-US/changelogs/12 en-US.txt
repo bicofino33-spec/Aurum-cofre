@@ -1,0 +1,1 @@
+Version 1.2: open .cofre/.pach by tapping the file, encrypted saved conversation, my key in one tap and stronger clearing.

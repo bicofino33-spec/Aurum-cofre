@@ -1,0 +1,1 @@
+Version 1.1: first-open assistant, contact by QR code, forward secrecy as an advanced option and simpler texts.
