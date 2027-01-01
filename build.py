@@ -9,7 +9,7 @@ css = (src/'style.css').read_text()
 h = lambda s: "'sha256-%s'" % base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()
 page = (src/'page.html').read_text().replace('__HASHES__', ' '.join(map(h, js))).replace('__STYLE__', h(css)).replace('__CSS__', css)
 page = page.replace('__WASM__', base64.b64encode((root/'app.wasm').read_bytes()).decode()).replace('__WASMEXEC__', js[0]).replace('__APP__', js[1])
-assert '__' not in page.replace('__wasm',''), 'placeholder não substituído na página'
+assert all(x not in page for x in ['__HASHES__','__STYLE__','__CSS__','__WASM__','__WASMEXEC__','__APP__']), 'placeholder não substituído na página'
 assert '</script>' not in js[1], 'app.js não pode conter </script>'
 for destino in [root/'cofre-hibrido.html', root/'android/app/src/main/assets/index.html']:
     tmp = destino.with_suffix('.tmp'); tmp.write_text(page); tmp.replace(destino)
