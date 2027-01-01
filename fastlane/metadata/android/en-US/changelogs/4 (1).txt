@@ -1,0 +1,1 @@
+Version 0.4: Chat section — Aurum protocol (PACH). Encrypted, signed messages in a .pach file, sendable over any path, no server, no account.
