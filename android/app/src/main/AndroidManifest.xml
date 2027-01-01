@@ -28,5 +28,6 @@
                 <data android:scheme="file" android:mimeType="application/octet-stream" android:pathPattern=".*\\.pach" />
             </intent-filter>
         </activity>
+        <provider android:name=".ShareProvider" android:authorities="br.cofre.hibrido.files" android:exported="false" android:grantUriPermissions="true" />
     </application>
 </manifest>
