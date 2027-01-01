@@ -1,0 +1,1 @@
+Version 1.0: forward secrecy wired into chat (send and receive with one-time keys) and third-party licenses recorded.
