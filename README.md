@@ -2,6 +2,9 @@
 
 **Seus arquivos, lacrados para a era quântica.**
 
+Versão atual: **1.0** — cofre, conversa com sigilo futuro e transferência
+por QR code, tudo offline.
+
 Cofre e mensageiro de criptografia pós-quântica, de código aberto, que roda
 100% no seu aparelho: sem conta, sem servidor, sem rede. O app Android nem
 sequer tem permissão de internet — a única permissão é a câmera, só para ler
@@ -36,7 +39,8 @@ QR codes dentro do próprio app.
 
 Núcleo em Go 1.27 compilado para WebAssembly e embutido numa única página.
 Dependências mínimas e vendorizadas no repositório: Argon2id/BLAKE2b do
-x/crypto (BSD) e bibliotecas de QR code de código aberto.
+x/crypto (BSD) e bibliotecas de QR code de código aberto — créditos em
+[LICENCAS-TERCEIROS.md](LICENCAS-TERCEIROS.md).
 
 ## Como usar
 
