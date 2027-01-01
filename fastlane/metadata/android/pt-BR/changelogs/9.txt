@@ -1,1 +1,1 @@
-Version 0.9: stronger security — Argon2id passwords, forward secrecy with one-time keys, fewer metadata and protocol anti-abuse/anti-replay.
+Versão 0.9: segurança reforçada — Argon2id nas senhas, sigilo futuro com chaves de uso único, menos metadados e anti-abuso/anti-replay no protocolo.
