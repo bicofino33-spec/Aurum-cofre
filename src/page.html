@@ -13,8 +13,14 @@
 <h1><span class="mark">◆</span> Aurum Cofre</h1>
 <p class="sub">Seus arquivos, lacrados para a era quântica. Cifra híbrida pós-quântica (ML-KEM-768 + X25519), assinatura ML-DSA-65 e AES-256-GCM — tudo neste aparelho, nada é enviado.</p>
 <p id="status" role="status">Carregando…</p>
+<nav id="tabs" aria-label="Seções do aplicativo">
+<button data-tab="cofre" class="tab on">◆ Cofre</button>
+<button data-tab="conversar" class="tab">✉ Conversar</button>
+<button data-tab="contatos" class="tab">◎ Contatos</button>
+<button data-tab="sobre" class="tab">☰ Sobre</button>
+</nav>
 
-<section>
+<section data-tab="cofre">
 <h2>1. Gerar chaves</h2>
 <p>Necessário só para o modo “chave pública”.</p>
 <label>Senha da chave privada (12+ caracteres)<input type="password" id="newPass" autocomplete="new-password"></label><p class="note" id="strength"></p>
@@ -26,7 +32,7 @@
 <div class="row"><button id="copyPub" class="quiet" disabled>Copiar chave pública</button><button id="copyFp" class="quiet" disabled>Copiar impressão digital</button></div>
 </section>
 
-<section>
+<section data-tab="contatos">
 <h2>Contatos e cópia de segurança</h2>
 <label>Nome do contato<input type="text" id="contactName" autocomplete="off"></label>
 <label>Chave pública do contato<textarea id="contactPub" rows="3"></textarea></label>
@@ -36,7 +42,7 @@
 <p class="note">Para testar sua cópia de segurança: escolha seu arquivo de chave privada e digite a senha na seção abaixo, depois toque em conferir.</p>
 <div class="row"><button id="verifyKey" class="quiet" disabled>Conferir minha chave privada</button><button id="selfTest" class="quiet" disabled>Autoteste do cofre</button></div>
 </section>
-<section>
+<section data-tab="cofre">
 <h2>2. Cifrar ou decifrar</h2>
 <fieldset><legend>Como proteger</legend>
 <label class="inline"><input type="radio" name="mode" value="pass" checked> Senha</label>
@@ -55,16 +61,21 @@
 <div class="row"><button id="seal" disabled>Cifrar</button><button id="open" disabled>Decifrar</button><button id="clear" class="quiet" disabled>Limpar</button></div>
 <label>Resultado<textarea id="out" rows="5" readonly></textarea></label>
 </section>
-<section>
+<section data-tab="conversar">
 <h2>3. Conversar (protocolo Aurum)</h2>
 <p>A mensagem é um cofre que viaja: cifrada e assinada, num arquivo <strong>.pach</strong> que você envia por qualquer caminho — WhatsApp, e-mail, pen drive, de mão em mão. Sem servidor e sem conta. Quem carrega não lê nada.</p>
 <label>Mensagem para enviar<textarea id="chatText" rows="4"></textarea></label>
-<p class="note">Para enviar: preencha o destinatário e sua chave privada na seção 2 (modo chave pública). Para receber: escolha o arquivo .pach e sua chave privada na seção 2.</p>
+<label>Conversar com<select id="chatContact"><option value="">— escolha um contato ou cole a chave abaixo —</option></select></label>
+<label>Chave pública de quem vai receber<textarea id="chatToPub" rows="3" spellcheck="false" placeholder="cole aqui a chave pública da pessoa"></textarea></label>
+<label>Sua chave privada<input id="chatKeyFile" type="file"></label>
+<label>Senha da sua chave<input id="chatKeyPass" type="password" autocomplete="off"></label>
+<p class="note">Tudo nesta aba: escolha o contato, sua chave e escreva. A senha é usada só neste aparelho e limpa depois de cada mensagem.</p>
 <label>Arquivo .pach recebido<input type="file" id="chatFile"></label>
 <div class="row"><button id="chatSend" disabled>Enviar (gerar .pach)</button><button id="chatReceive" disabled>Receber e abrir</button></div>
+<div id="chatBubbles" aria-live="polite"></div>
 <label>Mensagem recebida<textarea id="chatOut" rows="4" readonly></textarea></label>
 </section>
-<section>
+<section data-tab="sobre">
 <h2>4. Panorama da criptografia avançada</h2>
 <p>Lista de referência (dezembro de 2026). Só o que está marcado como “usado no app” protege seus dados aqui.</p>
 <details><summary>Criptografia pós-quântica (PQC)</summary><ul><li><strong>ML-KEM (FIPS 203, baseado em CRYSTALS-Kyber)</strong> <span class="tag on">usado no app</span><br>Encapsulamento e troca de chaves resistente a computadores quânticos.</li><li><strong>ML-DSA-65 (FIPS 204, baseado em CRYSTALS-Dilithium)</strong> <span class="tag on">usado no app</span><br>Assinatura digital pós-quântica: ao assinar, quem recebe pode conferir que foi você, comparando a impressão digital da sua identidade por um canal confiável.</li><li><strong>SLH-DSA (FIPS 205, baseado em SPHINCS+)</strong> <span class="tag">só informativo</span><br>Assinaturas baseadas em funções hash, mais conservadoras; boas para raízes de longa duração e firmware.</li><li><strong>FN-DSA (FIPS 206, derivado de FALCON)</strong> <span class="tag">só informativo</span><br>Assinaturas menores; padrão ainda em consolidação.</li><li><strong>HQC</strong> <span class="tag">só informativo</span><br>Baseado em códigos; alternativa de reserva ao ML-KEM, ainda em padronização.</li></ul><p>O relatório NIST IR 8547, final de outubro de 2026, marca RSA e curvas elípticas clássicas como depreciados após 2030 e proibidos após 2035. O NIST pode ajustar o cronograma.</p></details>
