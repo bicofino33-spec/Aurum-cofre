@@ -2,7 +2,7 @@
 
 **Seus arquivos, lacrados para a era quântica.**
 
-Versão atual: **1.2** — cofre, conversa com sigilo futuro e transferência
+Versão atual: **1.3** — cofre, conversa com sigilo futuro e transferência
 por QR code, tudo offline.
 
 Cofre e mensageiro de criptografia pós-quântica, de código aberto, que roda
