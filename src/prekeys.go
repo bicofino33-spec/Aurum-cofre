@@ -110,3 +110,53 @@ func openPrekey(bundlePriv []byte, pass string, envelope, expectedSigner []byte)
 	}
 	return nil, "", 0, nil, errOpen
 }
+
+// pachSendPrekeyBundle: mensagem .pach com sigilo futuro.
+func pachSendPrekeyBundle(bundlePub, plain, signerPriv []byte, signerPass string) ([]byte, error) {
+	env, err := sendPrekey(bundlePub, plain, signerPriv, signerPass)
+	if err != nil {
+		return nil, err
+	}
+	var id [16]byte
+	if _, err := rand.Read(id[:]); err != nil {
+		return nil, err
+	}
+	total := (len(env) + maxFragment - 1) / maxFragment
+	now := timeNowHour()
+	var packets [][]byte
+	for i := 0; i < total; i++ {
+		lo, hi := i*maxFragment, (i+1)*maxFragment
+		if hi > len(env) {
+			hi = len(env)
+		}
+		p := &Packet{Type: pachTypeMsg, TTL: 8, MsgID: id,
+			FragIndex: uint16(i), FragTotal: uint16(total),
+			CreatedAt: now, Envelope: env[lo:hi]}
+		packets = append(packets, p.Marshal())
+	}
+	return pachBundle(packets), nil
+}
+
+// pachReceivePrekeyBundle: abre com o pacote privado e devolve o pacote
+// já sem a chave usada (para salvar por cima do arquivo).
+func pachReceivePrekeyBundle(bundlePriv []byte, pass string, data, expectedSigner []byte) (plain []byte, signerFP string, signedAt int64, newBundlePriv []byte, err error) {
+	packets, err := pachUnbundle(data)
+	if err != nil {
+		return nil, "", 0, nil, err
+	}
+	node := NewNode()
+	var envelope []byte
+	for _, raw := range packets {
+		env, _, _, rerr := node.ReceivePacket(raw)
+		if rerr != nil {
+			return nil, "", 0, nil, rerr
+		}
+		if env != nil {
+			envelope = env
+		}
+	}
+	if envelope == nil {
+		return nil, "", 0, nil, errors.New("mensagem incompleta: faltam pacotes")
+	}
+	return openPrekey(bundlePriv, pass, envelope, expectedSigner)
+}
