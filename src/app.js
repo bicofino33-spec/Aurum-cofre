@@ -12933,3 +12933,60 @@ window.aurumOpenFile = (name, dataB64) => {
     else { $('file').files = dt.files; showTab('cofre'); say('Arquivo recebido. Escolha senha ou chave e toque em Decifrar.'); }
   } catch (e) { say('Não consegui receber o arquivo: ' + e.message, true); }
 };
+
+// ---- v1.3: compartilhar, contato por arquivo, lembrete, assinar PDF ----
+let lastShared = null;
+const _saveOrig = save;
+save = function(bytes, name) { lastShared = { bytes: new Uint8Array(bytes), name }; return _saveOrig(bytes, name); };
+$('shareLast').addEventListener('click', async () => {
+  if (!lastShared) { say('Gere um arquivo cifrado ou mensagem primeiro.', true); return; }
+  try {
+    if (window.AndroidShare) { window.AndroidShare.share(lastShared.name, b64(lastShared.bytes)); say('Escolha para onde enviar. Quem carrega não lê nada.'); return; }
+    const file = new File([lastShared.bytes], lastShared.name);
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); say('Compartilhado.'); return; }
+    say('Compartilhar direto não está disponível aqui: o arquivo já foi baixado, envie ele pelo outro aplicativo.', true);
+  } catch (e) { say('Não compartilhou: ' + e.message, true); }
+});
+$('contactExport').addEventListener('click', () => {
+  const name = $('contactName').value.trim(), pub = $('contactPub').value.trim();
+  if (!name || !pub) { say('Preencha nome e chave pública do contato para exportar.', true); return; }
+  save(enc.encode(JSON.stringify({ aurumContact: 1, name, pub })), 'contato-' + name.replace(/[^\p{L}\p{N} -]/gu, '_') + '.aurumcontato');
+  say('Contato exportado. Só a chave pública vai no arquivo.');
+});
+$('contactImport').addEventListener('click', async () => {
+  try {
+    const data = await readFile($('contactImportFile'));
+    if (!data) { say('Escolha o arquivo do contato.', true); return; }
+    const c = JSON.parse(dec.decode(data));
+    if (!c.aurumContact || !c.pub) throw new Error('Arquivo de contato inválido.');
+    $('contactName').value = c.name || ''; $('contactPub').value = c.pub;
+    const fp = ok(cfFingerprint(unb64(c.pub))).fp;
+    say('Contato importado. Impressão digital: ' + fmtFp(fp) + '. Confira com a pessoa e toque em Salvar contato.');
+  } catch (e) { say(e.message, true); }
+});
+try {
+  const last = Number(localStorage.getItem('aurum-backup-check') || 0);
+  if (!last || Date.now() - last > 30 * 24 * 3600 * 1000)
+    $('backupNote').textContent = 'Lembrete: confira sua cópia de segurança da chave privada. Sem ela e a senha, não há recuperação.';
+} catch (e) {}
+$('verifyKey').addEventListener('click', () => { try { localStorage.setItem('aurum-backup-check', String(Date.now())); $('backupNote').textContent = ''; } catch (e) {} });
+$('signPdf').addEventListener('click', async () => {
+  try {
+    const f = $('file').files[0];
+    if (!f || !/\.pdf$/i.test(f.name)) { say('Escolha um arquivo PDF acima para assinar.', true); return; }
+    if (!$('toPub').value.trim()) { say('Preencha a chave pública de quem vai receber, no modo chave pública.', true); return; }
+    const key = await readFile($('keyFile'));
+    if (!key) { say('Escolha seu arquivo de chave privada para assinar.', true); return; }
+    const body = new Uint8Array(await f.arrayBuffer());
+    const name = enc.encode(f.name.slice(0, 120));
+    const plain = new Uint8Array(2 + name.length + body.length);
+    plain.set([name.length >> 8, name.length & 255]); plain.set(name, 2); plain.set(body, 2 + name.length);
+    const r = ok(cfSealKeySigned(unb64($('toPub').value), plain, key, $('keyPass').value));
+    $('keyPass').value = '';
+    const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', body))].map(x => x.toString(16).padStart(2, '0')).join('');
+    save(r.data, f.name.replace(/\.pdf$/i, '') + '-assinado.cofre');
+    const receipt = 'Comprovante de assinatura — Aurum Cofre\nDocumento: ' + f.name + '\nSHA-256 do documento: ' + hash + '\nData: ' + new Date().toLocaleString('pt-BR') + '\nAssinatura: ML-DSA-65 dentro do arquivo .cofre\nConfira a impressão digital de quem assinou por um canal confiável.\nValidade jurídica formal no Brasil hoje é a do ICP-Brasil/Gov.br; este é um comprovante técnico.\nCriado por Fabio Renato Baum.\n';
+    save(enc.encode(receipt), 'comprovante-de-assinatura.txt');
+    say('PDF assinado e comprovante gerados.');
+  } catch (e) { say(e.message, true); }
+});

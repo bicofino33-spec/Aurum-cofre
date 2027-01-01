@@ -44,7 +44,10 @@
 <h2>Contatos e cópia de segurança</h2>
 <label>Nome do contato<input type="text" id="contactName" autocomplete="off"></label>
 <label>Chave pública do contato<textarea id="contactPub" rows="3"></textarea></label>
-<div class="row"><button id="saveContact" class="quiet" disabled>Salvar contato</button></div>
+<div class="row"><button id="saveContact" class="quiet" disabled>Salvar contato</button><button id="contactExport" type="button" class="quiet">Exportar contato</button></div>
+<label>Importar contato de arquivo<input type="file" id="contactImportFile"></label>
+<div class="row"><button id="contactImport" type="button" class="quiet">Importar contato</button></div>
+<p class="note" id="backupNote"></p>
 <div class="row"><button id="contactQrShow" type="button" class="quiet">Mostrar minha chave em QR</button><button id="contactQrScan" type="button" class="quiet">Ler contato por QR</button><button id="contactQrStop" type="button" class="quiet">Parar câmera</button></div>
 <canvas id="contactQrCanvas" width="640" height="640" style="width:100%;max-width:420px;background:#fff;border-radius:12px" hidden></canvas>
 <video id="contactQrVideo" playsinline style="width:100%;border-radius:12px" hidden></video>
@@ -72,6 +75,7 @@
 <label>Ou um arquivo, até 50 MB (tem prioridade sobre o texto)<input type="file" id="file"></label>
 <div class="row"><button id="seal" disabled>Cifrar</button><button id="open" disabled>Decifrar</button><button id="clear" class="quiet" disabled>Limpar</button></div>
 <label>Resultado<textarea id="out" rows="5" readonly></textarea></label>
+<div class="row"><button id="shareLast" type="button" class="quiet">Compartilhar arquivo gerado</button><button id="signPdf" type="button" class="quiet">Assinar PDF e gerar comprovante</button></div>
 </section>
 <section data-tab="conversar">
 <h2>3. Conversar (protocolo Aurum)</h2>
@@ -109,7 +113,7 @@
 </section>
 <section data-tab="sobre">
 <h2>Sobre</h2>
-<p><strong>Aurum Cofre 1.2</strong> — criado por <strong>Fabio Renato Baum</strong>.<br>Código aberto (Apache-2.0): github.com/bicofino33-spec/Aurum-cofre</p>
+<p><strong>Aurum Cofre 1.3</strong> — criado por <strong>Fabio Renato Baum</strong>.<br>Código aberto (Apache-2.0): github.com/bicofino33-spec/Aurum-cofre</p>
 <h2>Panorama da criptografia avançada</h2>
 <p>Lista de referência (dezembro de 2026). Só o que está marcado como “usado no app” protege seus dados aqui.</p>
 <details><summary>Criptografia pós-quântica (PQC)</summary><ul><li><strong>ML-KEM (FIPS 203, baseado em CRYSTALS-Kyber)</strong> <span class="tag on">usado no app</span><br>Encapsulamento e troca de chaves resistente a computadores quânticos.</li><li><strong>ML-DSA-65 (FIPS 204, baseado em CRYSTALS-Dilithium)</strong> <span class="tag on">usado no app</span><br>Assinatura digital pós-quântica: ao assinar, quem recebe pode conferir que foi você, comparando a impressão digital da sua identidade por um canal confiável.</li><li><strong>SLH-DSA (FIPS 205, baseado em SPHINCS+)</strong> <span class="tag">só informativo</span><br>Assinaturas baseadas em funções hash, mais conservadoras; boas para raízes de longa duração e firmware.</li><li><strong>FN-DSA (FIPS 206, derivado de FALCON)</strong> <span class="tag">só informativo</span><br>Assinaturas menores; padrão ainda em consolidação.</li><li><strong>HQC</strong> <span class="tag">só informativo</span><br>Baseado em códigos; alternativa de reserva ao ML-KEM, ainda em padronização.</li></ul><p>O relatório NIST IR 8547, final de outubro de 2026, marca RSA e curvas elípticas clássicas como depreciados após 2030 e proibidos após 2035. O NIST pode ajustar o cronograma.</p></details>
