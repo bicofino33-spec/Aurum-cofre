@@ -1,4 +1,4 @@
-// Núcleo criptográfico: apenas a biblioteca padrão do Go.
+// Núcleo criptográfico: biblioteca padrão do Go + Argon2id vendorizado (x/crypto, BSD).
 package main
 
 import (
@@ -15,6 +15,8 @@ import (
 	"encoding/hex"
 	"errors"
 	"time"
+
+	"cofre/internal/argon2"
 )
 
 const (
@@ -40,16 +42,28 @@ func check(data []byte, mode byte) error {
 	if len(data) > maxData+2048 {
 		return errBig
 	}
-	if len(data) < 4 || string(data[:3]) != string(magic) || data[3] != mode {
+	if len(data) < 4 || (string(data[:3]) != "CF1" && string(data[:3]) != "CF2") || data[3] != mode {
 		return errors.New("formato não reconhecido para esta operação")
 	}
 	return nil
 }
 
+// passAEAD: arquivos novos (CF2) usam Argon2id (64 MiB, 3 passagens);
+// arquivos antigos (CF1) continuam abrindo com PBKDF2.
 func passAEAD(pass string, salt []byte) (cipher.AEAD, error) {
-	key, err := pbkdf2.Key(sha256.New, pass, salt, iterations, 32)
-	if err != nil {
-		return nil, err
+	return passAEADKDF(pass, salt, true)
+}
+
+func passAEADKDF(pass string, salt []byte, argon bool) (cipher.AEAD, error) {
+	var key []byte
+	if argon {
+		key = argon2.IDKey([]byte(pass), salt, 3, 64*1024, 4, 32)
+	} else {
+		var err error
+		key, err = pbkdf2.Key(sha256.New, pass, salt, iterations, 32)
+		if err != nil {
+			return nil, err
+		}
 	}
 	block, err := aes.NewCipher(key)
 	if err != nil {
@@ -86,7 +100,7 @@ func sealPass(mode byte, pass string, plain []byte) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	head := append(header(mode), salt...)
+	head := append([]byte("CF2"), mode); head = append(head, salt...)
 	return append(head, a.Seal(nil, nil, padded, head)...), nil
 }
 
@@ -98,7 +112,7 @@ func openPass(mode byte, pass string, data []byte) ([]byte, error) {
 		return nil, errOpen
 	}
 	head := data[:4+saltLen]
-	a, err := passAEAD(pass, head[4:])
+	a, err := passAEADKDF(pass, head[4:], string(data[:3]) == "CF2")
 	if err != nil {
 		return nil, err
 	}

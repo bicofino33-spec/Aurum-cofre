@@ -72,6 +72,19 @@
 <p class="note">Tudo nesta aba: escolha o contato, sua chave e escreva. A senha é usada só neste aparelho e limpa depois de cada mensagem.</p>
 <label>Arquivo .pach recebido<input type="file" id="chatFile"></label>
 <div class="row"><button id="chatSend" disabled>Enviar (gerar .pach)</button><button id="chatReceive" disabled>Receber e abrir</button></div>
+<h3>Sigilo futuro (chaves de uso único)</h3>
+<p class="note">Gere um pacote de 20 chaves descartáveis e compartilhe o pacote público com quem vai te escrever. Cada mensagem usa uma chave e ela é apagada ao abrir: mesmo se sua identidade vazar um dia, as conversas passadas continuam fechadas.</p>
+<label>Senha para o pacote<input id="prekeyPass" type="password" autocomplete="off"></label>
+<div class="row"><button id="prekeyGen" type="button">Gerar pacote de chaves de uso único</button></div>
+<h3>Transferir por QR code</h3>
+<p class="note">O arquivo já cifrado (.cofre ou .pach, até 2 MB) vira uma sequência de QR codes na tela. O outro aparelho lê com a câmera e remonta o arquivo idêntico — a segurança é a mesma, porque o QR carrega só o arquivo lacrado, nunca a senha nem a chave.</p>
+<label>Arquivo cifrado para mostrar em QR<input id="qrFile" type="file"></label>
+<div class="row"><button id="qrShow" type="button">Mostrar QR</button><button id="qrPrev" type="button" class="quiet">◀</button><button id="qrPlay" type="button" class="quiet">▶ Girar</button><button id="qrNext" type="button" class="quiet">▶</button></div>
+<p id="qrLabel" class="note"></p>
+<canvas id="qrCanvas" width="640" height="640" style="width:100%;max-width:420px;background:#fff;border-radius:12px"></canvas>
+<div class="row"><button id="qrScan" type="button">Ler QR com a câmera</button><button id="qrStop" type="button" class="quiet">Parar câmera</button></div>
+<video id="qrVideo" playsinline style="width:100%;border-radius:12px" hidden></video>
+<p id="qrScanLabel" class="note"></p>
 <div id="chatBubbles" aria-live="polite"></div>
 <label>Mensagem recebida<textarea id="chatOut" rows="4" readonly></textarea></label>
 </section>

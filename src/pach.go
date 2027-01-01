@@ -116,7 +116,7 @@ func SendMessage(recipientPub, plain, signerPriv []byte, signerPass string, ttl 
 	if total > 65535 {
 		return nil, id, errors.New("mensagem grande demais")
 	}
-	now := time.Now().Unix()
+	now := time.Now().Unix() / 3600 * 3600 // hora cheia: menos metadado
 	var out [][]byte
 	for i := 0; i < total; i++ {
 		lo, hi := i*maxFragment, (i+1)*maxFragment
@@ -156,6 +156,18 @@ func (n *Node) ReceivePacket(data []byte) (complete []byte, msgID [16]byte, dupl
 	p, err := UnmarshalPacket(data)
 	if err != nil {
 		return nil, msgID, false, err
+	}
+	// Anti-abuso e anti-replay: pacote velho, futuro, gigante ou com
+	// saltos demais é recusado antes de qualquer guarda.
+	now := time.Now().Unix()
+	if p.CreatedAt < now-7*24*3600 || p.CreatedAt > now+3600 {
+		return nil, p.MsgID, false, errors.New("pacote expirado ou com data inválida: recusado")
+	}
+	if p.TTL > 32 || p.FragTotal == 0 || p.FragTotal > 2048 || p.FragIndex >= p.FragTotal {
+		return nil, p.MsgID, false, errors.New("pacote fora dos limites do protocolo: recusado")
+	}
+	if len(n.Seen) > 100000 || len(n.Store) > 10000 {
+		return nil, p.MsgID, false, errors.New("limite de guarda do nó atingido")
 	}
 	msgID = p.MsgID
 	key := packetKey(p)

@@ -95,5 +95,10 @@ func main() {
 		}
 		return map[string]any{"data": out(plain), "signer": fp, "signedAt": float64(ts), "dups": dups}, nil
 	})
+	export("cfPrekeysGen", func(a []js.Value) (map[string]any, error) {
+		pub, priv, err := generatePrekeys(a[0].String(), 20)
+		if err != nil { return nil, err }
+		return map[string]any{"pub": out(pub), "priv": out(priv)}, nil
+	})
 	select {}
 }
