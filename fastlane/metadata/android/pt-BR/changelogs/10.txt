@@ -1,0 +1,1 @@
+Versão 1.0: sigilo futuro ligado à conversa (enviar e receber com chaves de uso único) e licenças de terceiros registradas.
