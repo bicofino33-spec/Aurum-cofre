@@ -231,3 +231,57 @@ action('chatReceive', async () => {
   $('chatOut').value = new TextDecoder('utf-8', { fatal: true }).decode(r.data);
   return 'Mensagem aberta. Assinatura válida' + (r.signedAt ? ' de ' + new Date(r.signedAt * 1000).toLocaleString('pt-BR') : '') + ', impressão digital de quem enviou: ' + fmtFp(r.signer) + '. Confira se é de quem você espera.' + (r.dups ? ' Pacotes duplicados descartados: ' + r.dups + '.' : '');
 });
+
+// ---- v0.5: abas e conversa em balões ----
+function showTab(name) {
+  document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  document.querySelectorAll('section[data-tab]').forEach(s => { s.hidden = s.dataset.tab !== name; });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.querySelectorAll('#tabs .tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+showTab('cofre');
+function bubble(text, who, meta) {
+  const d = document.createElement('div');
+  d.className = 'bubble ' + who;
+  d.textContent = text;
+  if (meta) { const s = document.createElement('small'); s.textContent = meta; d.appendChild(s); }
+  $('chatBubbles').appendChild(d);
+  d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+const _chatSendBtn = $('chatSend');
+_chatSendBtn.addEventListener('click', () => {
+  const t = $('chatText').value.trim();
+  if (t) setTimeout(() => { if (!$('chatText').value) bubble(t, 'me', 'lacrada e assinada · arquivo .pach gerado'); }, 600);
+});
+const _chatOutObs = new MutationObserver(() => {
+  const t = $('chatOut').value.trim();
+  if (t) bubble(t, 'them', 'assinatura conferida');
+});
+_chatOutObs.observe($('chatOut'), { attributes: false, childList: true, characterData: true, subtree: true });
+
+// ---- v0.6: conversa completa na própria aba ----
+function syncChatFields() {
+  const pub = $('chatToPub').value.trim();
+  if (pub) $('toPub').value = pub;
+  const kf = $('chatKeyFile').files[0];
+  if (kf) { const dt = new DataTransfer(); dt.items.add(kf); $('keyFile').files = dt.files; }
+  if ($('chatKeyPass').value) $('keyPass').value = $('chatKeyPass').value;
+  const mode = document.querySelector('input[value=key]');
+  if (mode) { mode.checked = true; syncMode(); }
+}
+function fillChatContacts() {
+  const sel = $('chatContact');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— escolha um contato ou cole a chave abaixo —</option>';
+  for (const c of loadContacts()) {
+    const o = document.createElement('option');
+    o.value = c.pub; o.textContent = c.name;
+    sel.appendChild(o);
+  }
+  sel.value = cur;
+}
+$('chatContact').addEventListener('change', () => { if ($('chatContact').value) $('chatToPub').value = $('chatContact').value; });
+document.querySelector("button[data-tab='conversar']").addEventListener('click', fillChatContacts);
+$('chatSend').addEventListener('click', syncChatFields, true);
+$('chatReceive').addEventListener('click', syncChatFields, true);
+setInterval(() => { if (!$('chatKeyPass').value && $('keyPass').value === '') return; }, 60000);
