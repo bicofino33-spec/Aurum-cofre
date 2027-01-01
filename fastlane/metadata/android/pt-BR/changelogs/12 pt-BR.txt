@@ -1,0 +1,1 @@
+Versão 1.2: abrir .cofre/.pach tocando no arquivo, conversa guardada cifrada, minha chave em um toque e limpeza reforçada.

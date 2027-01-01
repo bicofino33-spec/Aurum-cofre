@@ -1,0 +1,1 @@
+Versão 1.1: assistente de primeira abertura, contato por QR code, sigilo futuro como opção avançada e textos mais simples.
