@@ -120,8 +120,9 @@ action('open', async () => {
 });
 
 action('clear', async () => {
-  document.querySelectorAll('textarea, input[type=password], input[type=file]').forEach(e => e.value = '');
-  return 'Campos limpos.';
+  document.querySelectorAll('textarea, input[type=password], input[type=file]').forEach(e => { e.value = '0'.repeat(64); e.value = ''; });
+  $('chatBubbles').textContent = '';
+  return 'Campos limpos e conversa da tela apagada.';
 });
 
 (async () => {
@@ -12818,3 +12819,117 @@ $('prekeyReceive').addEventListener('click', async () => {
     say('Mensagem aberta e chave de uso único apagada. Salvei o pacote privado atualizado: substitua o antigo.');
   } catch (e) { say(e.message, true); }
 });
+
+// ---- v1.1: assistente de primeira abertura e contato por QR ----
+try {
+  if (!localStorage.getItem('aurum-welcomed')) $('welcome').hidden = false;
+} catch (e) { $('welcome').hidden = false; }
+const welcomeDone = () => { try { localStorage.setItem('aurum-welcomed', '1'); } catch (e) {} $('welcome').hidden = true; };
+$('welcomeOk').addEventListener('click', welcomeDone);
+$('welcomeGo').addEventListener('click', () => {
+  welcomeDone();
+  document.querySelector('[data-tab="cofre"].tab')?.click();
+  $('newPass').focus();
+});
+function drawQrOn(canvas, text) {
+  const qr = qrcode(0, 'H'); qr.addData(text); qr.make();
+  const n = qr.getModuleCount(), ctx = canvas.getContext('2d');
+  const cell = Math.floor(640 / (n + 8)), off = Math.floor((640 - cell * n) / 2);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 640, 640); ctx.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++)
+    if (qr.isDark(r, c)) ctx.fillRect(off + c * cell, off + r * cell, cell, cell);
+}
+let contactFrames = [], contactIdx = 0, contactTimer = null;
+$('contactQrShow').addEventListener('click', () => {
+  const pub = $('pub').value.trim();
+  if (!pub) { say('Gere suas chaves primeiro, na aba Cofre.', true); return; }
+  const total = Math.ceil(pub.length / 700);
+  contactFrames = [];
+  for (let i = 0; i < total; i++)
+    contactFrames.push('AURUMCONTACT1|' + (i + 1) + '/' + total + '|' + pub.slice(i * 700, (i + 1) * 700));
+  contactIdx = 0;
+  $('contactQrCanvas').hidden = false;
+  const draw = () => { drawQrOn($('contactQrCanvas'), contactFrames[contactIdx]);
+    $('contactQrLabel').textContent = 'QR ' + (contactIdx + 1) + ' de ' + total + ' — deixe girar até a outra pessoa ler todos.'; };
+  draw();
+  if (contactTimer) clearInterval(contactTimer);
+  if (total > 1) contactTimer = setInterval(() => { contactIdx = (contactIdx + 1) % total; draw(); }, 700);
+});
+let contactStream = null;
+$('contactQrStop').addEventListener('click', () => {
+  if (contactStream) contactStream.getTracks().forEach(t => t.stop());
+  contactStream = null; $('contactQrVideo').hidden = true;
+});
+$('contactQrScan').addEventListener('click', async () => {
+  try {
+    contactStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const v = $('contactQrVideo'); v.srcObject = contactStream; v.hidden = false; await v.play();
+    $('contactQrLabel').textContent = 'Câmera ligada: aponte para o QR da chave pública.';
+    const cv = document.createElement('canvas'), ctx = cv.getContext('2d', { willReadFrequently: true });
+    const tick = () => {
+      if (!contactStream) return;
+      if (v.videoWidth) {
+        cv.width = v.videoWidth; cv.height = v.videoHeight;
+        ctx.drawImage(v, 0, 0);
+        const img = ctx.getImageData(0, 0, cv.width, cv.height);
+        const code = jsQR(img.data, img.width, img.height);
+        if (code && code.data.startsWith('AURUMCONTACT1|')) {
+          const [, pos, chunk] = code.data.split('|');
+          const [i, total] = pos.split('/').map(Number);
+          if (!window._contactParts || window._contactTotal !== total) { window._contactParts = {}; window._contactTotal = total; }
+          window._contactParts[i] = chunk;
+          const got = Object.keys(window._contactParts).length;
+          $('contactQrLabel').textContent = 'Lidos ' + got + ' de ' + total + ' QR codes…';
+          if (got < total) { requestAnimationFrame(tick); return; }
+          let pub = ''; for (let k = 1; k <= total; k++) pub += window._contactParts[k];
+          window._contactParts = null;
+          $('contactPub').value = pub;
+          $('contactQrLabel').textContent = 'Chave lida. Dê um nome ao contato e toque em Salvar contato.';
+          say('Contato lido por QR. Confira a impressão digital com a pessoa antes de confiar.');
+          $('contactQrStop').click();
+          return;
+        }
+      }
+      requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (e) { say('Não consegui ligar a câmera: ' + e.message, true); }
+});
+
+// ---- v1.2: minha chave, conversa guardada cifrada, abrir tocando no arquivo ----
+$('myKey').addEventListener('click', async () => {
+  if (!$('pub').value.trim()) { say('Gere suas chaves primeiro, logo acima.', true); $('newPass').focus(); return; }
+  try { await navigator.clipboard.writeText($('pub').value); say('Sua chave pública foi copiada. Compartilhe só ela, nunca a privada.'); }
+  catch (e) { $('pub').select(); say('Chave pública selecionada: copie e compartilhe só ela.'); }
+});
+$('histSave').addEventListener('click', () => {
+  try {
+    const items = [...document.querySelectorAll('#chatBubbles .bubble')].map(d => ({ who: d.className.includes('me') ? 'me' : 'them', text: d.childNodes[0]?.textContent || '' }));
+    if (!items.length) { say('Nenhuma mensagem na tela para guardar.', true); return; }
+    const pass = $('chatKeyPass').value || $('keyPass').value;
+    const r = ok(cfSealPass(pass, enc.encode(JSON.stringify(items))));
+    localStorage.setItem('aurum-conversa', b64(r.data));
+    say('Conversa guardada cifrada neste aparelho.');
+  } catch (e) { say(e.message, true); }
+});
+$('histLoad').addEventListener('click', () => {
+  try {
+    const saved = localStorage.getItem('aurum-conversa');
+    if (!saved) { say('Nenhuma conversa guardada neste aparelho.', true); return; }
+    const pass = $('chatKeyPass').value || $('keyPass').value;
+    const r = ok(cfOpenPass(pass, unb64(saved)));
+    const items = JSON.parse(dec.decode(r.data));
+    $('chatBubbles').textContent = '';
+    for (const it of items) bubble(it.text, it.who, 'conversa guardada');
+    say('Conversa guardada aberta.');
+  } catch (e) { say('Não abriu: confira a senha da sua chave.', true); }
+});
+window.aurumOpenFile = (name, dataB64) => {
+  try {
+    const bytes = unb64(dataB64);
+    const file = new File([bytes], name || 'arquivo.cofre');
+    const dt = new DataTransfer(); dt.items.add(file);
+    if ((name || '').toLowerCase().endsWith('.pach')) { $('chatFile').files = dt.files; showTab('conversar'); say('Arquivo .pach recebido. Escolha sua chave e toque em Receber e abrir.'); }
+    else { $('file').files = dt.files; showTab('cofre'); say('Arquivo recebido. Escolha senha ou chave e toque em Decifrar.'); }
+  } catch (e) { say('Não consegui receber o arquivo: ' + e.message, true); }
+};

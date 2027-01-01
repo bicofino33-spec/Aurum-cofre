@@ -11,7 +11,7 @@
 <body>
 <main>
 <h1><span class="mark">◆</span> Aurum Cofre</h1>
-<p class="sub">Seus arquivos, lacrados para a era quântica. Cifra híbrida pós-quântica (ML-KEM-768 + X25519), assinatura ML-DSA-65 e AES-256-GCM — tudo neste aparelho, nada é enviado.</p>
+<p class="sub">Seus arquivos, lacrados para a era quântica. Tudo neste aparelho: nada é enviado.</p>
 <p id="status" role="status">Carregando…</p>
 <nav id="tabs" aria-label="Seções do aplicativo">
 <button data-tab="cofre" class="tab on">◆ Cofre</button>
@@ -19,6 +19,14 @@
 <button data-tab="contatos" class="tab">◎ Contatos</button>
 <button data-tab="sobre" class="tab">☰ Sobre</button>
 </nav>
+<section id="welcome" hidden>
+<h2>Bem-vindo ao Aurum Cofre</h2>
+<p>Em 3 passos você fica pronto:</p>
+<p><strong>1.</strong> Crie sua identidade com uma senha forte.<br>
+<strong>2.</strong> Guarde o arquivo da chave privada em lugar seguro.<br>
+<strong>3.</strong> Compartilhe só a sua chave pública com quem for te escrever.</p>
+<div class="row"><button id="welcomeGo" type="button">Criar minha identidade</button><button id="welcomeOk" type="button" class="quiet">Entendi</button></div>
+</section>
 
 <section data-tab="cofre">
 <h2>1. Gerar chaves</h2>
@@ -29,7 +37,7 @@
 <label>Sua chave pública (pode compartilhar)<textarea id="pub" rows="4" readonly></textarea></label>
 <label>Impressão digital da sua identidade (confira com quem for te enviar)<textarea id="pubFp" rows="2" readonly></textarea></label>
 <div id="identicon" aria-hidden="true"></div>
-<div class="row"><button id="copyPub" class="quiet" disabled>Copiar chave pública</button><button id="copyFp" class="quiet" disabled>Copiar impressão digital</button></div>
+<div class="row"><button id="myKey" type="button" class="quiet">Minha chave</button><button id="copyPub" class="quiet" disabled>Copiar chave pública</button><button id="copyFp" class="quiet" disabled>Copiar impressão digital</button></div>
 </section>
 
 <section data-tab="contatos">
@@ -37,6 +45,10 @@
 <label>Nome do contato<input type="text" id="contactName" autocomplete="off"></label>
 <label>Chave pública do contato<textarea id="contactPub" rows="3"></textarea></label>
 <div class="row"><button id="saveContact" class="quiet" disabled>Salvar contato</button></div>
+<div class="row"><button id="contactQrShow" type="button" class="quiet">Mostrar minha chave em QR</button><button id="contactQrScan" type="button" class="quiet">Ler contato por QR</button><button id="contactQrStop" type="button" class="quiet">Parar câmera</button></div>
+<canvas id="contactQrCanvas" width="640" height="640" style="width:100%;max-width:420px;background:#fff;border-radius:12px" hidden></canvas>
+<video id="contactQrVideo" playsinline style="width:100%;border-radius:12px" hidden></video>
+<p id="contactQrLabel" class="note"></p>
 <label>Contatos salvos (só chaves públicas, neste aparelho)<select id="contacts"></select></label>
 <div class="row"><button id="useContact" class="quiet" disabled>Usar como destinatário</button><button id="useSigner" class="quiet" disabled>Usar como assinante esperado</button><button id="delContact" class="quiet" disabled>Apagar contato</button></div>
 <p class="note">Para testar sua cópia de segurança: escolha seu arquivo de chave privada e digite a senha na seção abaixo, depois toque em conferir.</p>
@@ -72,7 +84,7 @@
 <p class="note">Tudo nesta aba: escolha o contato, sua chave e escreva. A senha é usada só neste aparelho e limpa depois de cada mensagem.</p>
 <label>Arquivo .pach recebido<input type="file" id="chatFile"></label>
 <div class="row"><button id="chatSend" disabled>Enviar (gerar .pach)</button><button id="chatReceive" disabled>Receber e abrir</button></div>
-<h3>Sigilo futuro (chaves de uso único)</h3>
+<details><summary><strong>Sigilo futuro (avançado, opcional)</strong></summary>
 <p class="note">Gere um pacote de 20 chaves descartáveis e compartilhe o pacote público com quem vai te escrever. Cada mensagem usa uma chave e ela é apagada ao abrir: mesmo se sua identidade vazar um dia, as conversas passadas continuam fechadas.</p>
 <label>Senha para o pacote<input id="prekeyPass" type="password" autocomplete="off"></label>
 <div class="row"><button id="prekeyGen" type="button">Gerar pacote de chaves de uso único</button></div>
@@ -80,7 +92,7 @@
 <div class="row"><button id="prekeySend" type="button">Enviar mensagem com sigilo futuro</button></div>
 <label>Seu pacote privado (para receber com sigilo futuro)<input id="prekeyPrivFile" type="file"></label>
 <div class="row"><button id="prekeyReceive" type="button">Receber mensagem com sigilo futuro</button></div>
-<p class="note">Ao receber, o app salva o pacote privado atualizado, já sem a chave usada — substitua o arquivo antigo por ele.</p>
+<p class="note">Ao receber, o app salva o pacote privado atualizado, já sem a chave usada — substitua o arquivo antigo por ele.</p></details>
 <h3>Transferir por QR code</h3>
 <p class="note">O arquivo já cifrado (.cofre ou .pach, até 2 MB) vira uma sequência de QR codes na tela. O outro aparelho lê com a câmera e remonta o arquivo idêntico — a segurança é a mesma, porque o QR carrega só o arquivo lacrado, nunca a senha nem a chave.</p>
 <label>Arquivo cifrado para mostrar em QR<input id="qrFile" type="file"></label>
@@ -90,11 +102,15 @@
 <div class="row"><button id="qrScan" type="button">Ler QR com a câmera</button><button id="qrStop" type="button" class="quiet">Parar câmera</button></div>
 <video id="qrVideo" playsinline style="width:100%;border-radius:12px" hidden></video>
 <p id="qrScanLabel" class="note"></p>
+<div class="row"><button id="histSave" type="button" class="quiet">Guardar conversa cifrada</button><button id="histLoad" type="button" class="quiet">Abrir conversa guardada</button></div>
+<p class="note">A conversa guardada fica cifrada neste aparelho com a senha da sua chave. Sem a senha, ninguém lê.</p>
 <div id="chatBubbles" aria-live="polite"></div>
 <label>Mensagem recebida<textarea id="chatOut" rows="4" readonly></textarea></label>
 </section>
 <section data-tab="sobre">
-<h2>4. Panorama da criptografia avançada</h2>
+<h2>Sobre</h2>
+<p><strong>Aurum Cofre 1.2</strong> — criado por <strong>Fabio Renato Baum</strong>.<br>Código aberto (Apache-2.0): github.com/bicofino33-spec/Aurum-cofre</p>
+<h2>Panorama da criptografia avançada</h2>
 <p>Lista de referência (dezembro de 2026). Só o que está marcado como “usado no app” protege seus dados aqui.</p>
 <details><summary>Criptografia pós-quântica (PQC)</summary><ul><li><strong>ML-KEM (FIPS 203, baseado em CRYSTALS-Kyber)</strong> <span class="tag on">usado no app</span><br>Encapsulamento e troca de chaves resistente a computadores quânticos.</li><li><strong>ML-DSA-65 (FIPS 204, baseado em CRYSTALS-Dilithium)</strong> <span class="tag on">usado no app</span><br>Assinatura digital pós-quântica: ao assinar, quem recebe pode conferir que foi você, comparando a impressão digital da sua identidade por um canal confiável.</li><li><strong>SLH-DSA (FIPS 205, baseado em SPHINCS+)</strong> <span class="tag">só informativo</span><br>Assinaturas baseadas em funções hash, mais conservadoras; boas para raízes de longa duração e firmware.</li><li><strong>FN-DSA (FIPS 206, derivado de FALCON)</strong> <span class="tag">só informativo</span><br>Assinaturas menores; padrão ainda em consolidação.</li><li><strong>HQC</strong> <span class="tag">só informativo</span><br>Baseado em códigos; alternativa de reserva ao ML-KEM, ainda em padronização.</li></ul><p>O relatório NIST IR 8547, final de outubro de 2026, marca RSA e curvas elípticas clássicas como depreciados após 2030 e proibidos após 2035. O NIST pode ajustar o cronograma.</p></details>
 <details><summary>Criptografia simétrica moderna</summary><ul><li><strong>AES-256</strong> <span class="tag on">usado no app</span><br>Padrão global para discos, bancos de dados e cargas pesadas, muito rápido com aceleração por hardware.</li><li><strong>ChaCha20-Poly1305</strong> <span class="tag">só informativo</span><br>Cifra de fluxo autenticada, usada em celulares, WireGuard, TLS 1.3 e mensageiros.</li></ul></details>
