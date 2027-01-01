@@ -1,0 +1,1 @@
+Version 1.3: direct sharing, contact by file, backup reminder and PDF signing with receipt.
