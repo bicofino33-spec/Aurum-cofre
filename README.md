@@ -2,14 +2,16 @@
 
 **Seus arquivos, lacrados para a era quântica.**
 
-Cofre de criptografia pós-quântica, de código aberto, que roda 100% no seu
-aparelho: sem conta, sem servidor, sem rede. O app Android nem sequer tem
-permissão de internet.
+Cofre e mensageiro de criptografia pós-quântica, de código aberto, que roda
+100% no seu aparelho: sem conta, sem servidor, sem rede. O app Android nem
+sequer tem permissão de internet — a única permissão é a câmera, só para ler
+QR codes dentro do próprio app.
 
 ## O que ele faz
 
-- **Cifra textos e arquivos (até 50 MB) com senha**, usando PBKDF2-SHA256
-  (600 mil iterações) + AES-256-GCM.
+- **Cifra textos e arquivos (até 50 MB) com senha**, usando Argon2id
+  (64 MiB, resistente a placas de vídeo) + AES-256-GCM. Arquivos antigos
+  em PBKDF2 continuam abrindo.
 - **Cifra para a chave pública de alguém**, com HPKE (RFC 9180) híbrido
   ML-KEM-768 + X25519 (X-Wing) + AES-256-GCM: resistente a computadores
   quânticos e aos clássicos ao mesmo tempo.
@@ -18,9 +20,23 @@ permissão de internet.
 - **Uma identidade, duas chaves**: ao gerar suas chaves, você recebe uma chave
   pública única (cifrar + assinar) e uma impressão digital de 256 bits para
   conferência. A chave privada já nasce cifrada com a sua senha.
+- **Conversar — protocolo Aurum (PACH)**: mensagens cifradas e assinadas num
+  arquivo `.pach` que viaja por qualquer caminho — WhatsApp, e-mail, pen
+  drive, de mão em mão. Quem carrega não lê nada. Pacotes com anti-duplicado,
+  expiração, anti-abuso e anti-replay.
+- **Sigilo futuro**: pacotes de chaves de uso único — cada mensagem usa uma
+  chave descartável, apagada ao abrir. Se a identidade vazar um dia, as
+  conversas passadas continuam fechadas.
+- **Transferência por QR code**: o arquivo já cifrado vira uma sequência de
+  QR codes com o emblema dourado do cofre no centro, para ler com a câmera do
+  outro aparelho (até 2 MB). O QR carrega só o arquivo lacrado — nunca a
+  senha, nunca a chave.
+- **Contatos** salvos no aparelho (só chaves públicas), tema escuro dourado,
+  abas Cofre, Conversar, Contatos e Sobre.
 
-Tudo é biblioteca padrão do Go 1.27, compilada para WebAssembly e embutida
-numa única página. Nenhuma dependência de terceiros.
+Núcleo em Go 1.27 compilado para WebAssembly e embutido numa única página.
+Dependências mínimas e vendorizadas no repositório: Argon2id/BLAKE2b do
+x/crypto (BSD) e bibliotecas de QR code de código aberto.
 
 ## Como usar
 
@@ -32,6 +48,8 @@ numa única página. Nenhuma dependência de terceiros.
    cifre. Para receber: escolha sua chave privada, digite a senha e, se
    quiser garantia de quem enviou, cole a chave pública de quem deveria ter
    assinado.
+4. Para conversar: aba Conversar, escolha o contato, escreva e gere o
+   `.pach` — ou mostre em QR code para o aparelho ao lado ler com a câmera.
 
 Arquivos antigos (versão 0.1, sem assinatura) continuam abrindo, com aviso
 claro de que não têm assinatura.
