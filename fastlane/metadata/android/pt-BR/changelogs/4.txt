@@ -1,0 +1,1 @@
+Versão 0.4: seção Conversar — protocolo Aurum (PACH). Mensagens cifradas e assinadas em arquivo .pach, para enviar por qualquer caminho, sem servidor e sem conta.
