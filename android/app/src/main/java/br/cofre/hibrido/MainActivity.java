@@ -84,6 +84,36 @@ public class MainActivity extends Activity {
         root.addView(web);
         setContentView(root);
         web.loadUrl("file:///android_asset/index.html");
+        handleViewIntent(getIntent(), web);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+    }
+
+    private void handleViewIntent(Intent intent, WebView web) {
+        if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return;
+        Uri uri = intent.getData();
+        if (uri == null) return;
+        new Thread(() -> {
+            try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+                if (in == null) return;
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[65536]; int n;
+                while ((n = in.read(buf)) > 0) {
+                    out.write(buf, 0, n);
+                    if (out.size() > 52 * 1024 * 1024) return;
+                }
+                String name = uri.getLastPathSegment();
+                if (name == null) name = "arquivo.cofre";
+                name = name.replaceAll("[^\\p{L}\\p{N}._ -]", "_");
+                String b64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+                String js = "window.aurumOpenFile && window.aurumOpenFile('" + name + "','" + b64 + "')";
+                runOnUiThread(() -> web.postDelayed(() -> web.evaluateJavascript(js, null), 1500));
+            } catch (Exception ignored) { }
+        }).start();
     }
 
     private class Saver {
