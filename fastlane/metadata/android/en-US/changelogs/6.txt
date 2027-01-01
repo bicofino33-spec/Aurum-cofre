@@ -1,0 +1,1 @@
+Version 0.6: chat complete in its own tab (contact, key and password without switching screens), new vault-door icon, larger text and new store screenshots.
