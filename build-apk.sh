@@ -9,7 +9,7 @@ AJ="$ANDROID_HOME/platforms/android-35/android.jar"
 export PATH="${JAVA_HOME:?defina JAVA_HOME}/bin:$PATH"
 OUT="${1:-aurum-cofre.apk}"
 rm -rf build-manual && mkdir -p build-manual/classes build-manual/dex
-sed 's|<manifest xmlns:android="http://schemas.android.com/apk/res/android">|<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.cofre.hibrido" android:versionCode="3" android:versionName="0.3"><uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>|' \
+sed 's|<manifest xmlns:android="http://schemas.android.com/apk/res/android">|<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.cofre.hibrido" android:versionCode="4" android:versionName="0.4"><uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>|' \
   android/app/src/main/AndroidManifest.xml > build-manual/AndroidManifest.xml
 "$BT/aapt2" compile --dir android/app/src/main/res -o build-manual/res.zip
 "$BT/aapt2" link -o build-manual/unsigned.apk -I "$AJ" \
