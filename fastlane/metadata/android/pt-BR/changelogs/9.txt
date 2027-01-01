@@ -1,0 +1,1 @@
+Versão 0.9: segurança reforçada — Argon2id nas senhas, sigilo futuro com chaves de uso único, menos metadados e anti-abuso/anti-replay no protocolo.
